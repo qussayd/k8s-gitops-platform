@@ -1,0 +1,28 @@
+name: Helm & Kubernetes CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-helm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: 'v3.14.0'
+
+      - name: Lint Helm Chart
+        run: helm lint helm-chart/cloud-api
+
+      - name: Render Kubernetes Manifests
+        run: helm template test-release helm-chart/cloud-api > rendered.yaml
+
+      - name: Build Docker Image
+        run: docker build -t k8s-gitops-api:latest app/
